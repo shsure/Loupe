@@ -1,0 +1,85 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { toMarkdown } from '../scanner/report.js';
+
+const limits =
+  'Automated checks find only part of all accessibility problems. This report is not a statement of legal compliance.';
+const page = 'http://localhost:3000/checkout';
+const finding = (changes = {}) => ({
+  rule: 'label',
+  status: 'fail',
+  impact: 'critical',
+  wcag: ['4.1.2'],
+  message: 'Form elements must have labels',
+  element: '#card',
+  page,
+  width: 390,
+  ...changes,
+});
+const result = (changes = {}) => ({
+  findings: [],
+  errors: [],
+  pages: [{ page, width: 390 }],
+  excepted: 0,
+  ...changes,
+});
+
+test('report lists failures before needs-person and always includes the limits sentence', () => {
+  const report = toMarkdown(
+    result({
+      findings: [finding({ status: 'needs-person', rule: 'color-contrast' }), finding()],
+    }),
+  );
+  assert.ok(report.indexOf('label') < report.indexOf('color-contrast'));
+  assert.match(report, /4\.1\.2/);
+  assert.ok(report.includes(limits));
+  assert.ok(toMarkdown(result()).includes(limits));
+  assert.ok(toMarkdown(result({ pages: [], errors: [{ page, width: 390, message: 'x' }] })).includes(limits));
+});
+
+test('a clean scan says no failures found', () => {
+  assert.match(toMarkdown(result()), /no failures found/i);
+});
+
+test('a scan with errors never says no failures found', () => {
+  const report = toMarkdown(result({ errors: [{ page, width: 1024, message: 'Timed out' }] }));
+  assert.doesNotMatch(report, /no failures/i);
+  assert.match(report, /Timed out/);
+  assert.match(report, /not checked/i);
+});
+
+test('the same failure at several widths is one entry', () => {
+  const report = toMarkdown(result({ findings: [finding(), finding({ width: 1024 })] }));
+  assert.equal(report.match(/#card/g).length, 1);
+  assert.match(report, /390, 1024 px/);
+  assert.match(report, /Failures \(1\)/);
+});
+
+test('exceptions and redirects are stated', () => {
+  const report = toMarkdown(
+    result({
+      excepted: 2,
+      pages: [{ page, width: 390, redirectedTo: 'http://localhost:3000/login' }],
+    }),
+  );
+  assert.match(report, /2 .*exception/);
+  assert.match(report, /redirected to `http:\/\/localhost:3000\/login`/);
+});
+
+test('page text containing Markdown or HTML is escaped', () => {
+  const report = toMarkdown(
+    result({
+      findings: [
+        finding({
+          element: 'a[title="`</code><script>x</script>\n# Heading"]',
+          message: '<img src=x> [click](http://evil.example) **bold**',
+        }),
+      ],
+    }),
+  );
+  assert.doesNotMatch(report, /^# Heading/m);
+  assert.doesNotMatch(report, /<img/);
+  assert.ok(report.includes('\\[click\\]'));
+  assert.ok(report.includes('\\*\\*bold'));
+  assert.ok(report.includes('``a[title="`</code><script>x</script> # Heading"]``'));
+});
