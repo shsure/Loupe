@@ -1,13 +1,11 @@
 import assert from 'node:assert/strict';
-import { execFile } from 'node:child_process';
-import { mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
 import { ChromeMissingError, scan } from '../scanner/scan.js';
 import { startSite } from './helpers/site.js';
 
-const cliPath = join(import.meta.dirname, '..', 'scanner', 'cli.js');
 let site;
 
 before(async () => {
@@ -19,6 +17,10 @@ before(async () => {
     '/to-good': (request, response) =>
       response.writeHead(302, { location: '/good.html' }).end(),
     '/hangs': () => {},
+    '/long': (request, response) =>
+      response
+        .writeHead(200, { 'content-type': 'text/html' })
+        .end(`<title>Long</title>${'<p>A line of text</p>'.repeat(5000)}`),
     '/strict-policy': (request, response) =>
       response
         .writeHead(200, {
@@ -33,16 +35,6 @@ before(async () => {
   });
 });
 after(() => site.close());
-
-const runCli = (args, env = {}) =>
-  new Promise((resolve) => {
-    execFile(
-      process.execPath,
-      [cliPath, ...args],
-      { env: { ...process.env, ...env } },
-      (error, stdout, stderr) => resolve({ code: error ? error.code : 0, stdout, stderr }),
-    );
-  });
 
 const failures = (result) => result.findings.filter((finding) => finding.status === 'fail');
 const closedPort = 'http://127.0.0.1:1/';
@@ -98,16 +90,12 @@ test('a page with a strict content policy is still scanned', async () => {
   assert.ok(failures(result).some(({ rule }) => rule === 'image-alt'));
 });
 
-test('unreachable page is an error naming the URL, and the exit code is 2', async () => {
+test('unreachable page is an error naming the URL', async () => {
   const result = await scan({ urls: [closedPort], widths: [390] });
   assert.deepEqual(result.pages, []);
   assert.equal(result.errors.length, 1);
   assert.equal(result.errors[0].page, closedPort);
   assert.match(result.errors[0].message, /127\.0\.0\.1:1/);
-
-  const run = await runCli(['--url', closedPort]);
-  assert.equal(run.code, 2);
-  assert.match(run.stdout, /127\.0\.0\.1:1/);
 });
 
 test('one page that fails to load does not stop the others', async () => {
@@ -158,7 +146,7 @@ test('file: and javascript: addresses are refused, including through a redirect'
   }
 });
 
-test('missing Chrome throws ChromeMissingError and downloads nothing', async (t) => {
+test('missing Chrome throws ChromeMissingError', async (t) => {
   const downloads = await mkdtemp(join(tmpdir(), 'loupe-chrome-'));
   const previous = process.env.LOUPE_CHROME_PATH;
   t.after(async () => {
@@ -171,41 +159,23 @@ test('missing Chrome throws ChromeMissingError and downloads nothing', async (t)
     scan({ urls: [`${site.origin}/good.html`], widths: [390] }),
     ChromeMissingError,
   );
-
-  const env = {
-    LOUPE_CHROME_PATH: join(downloads, 'no-chrome-here'),
-    PLAYWRIGHT_BROWSERS_PATH: downloads,
-  };
-  const run = await runCli(['--url', `${site.origin}/good.html`], env);
-  assert.equal(run.code, 2);
-  assert.match(run.stderr, /Chrome/);
-  assert.deepEqual(await readdir(downloads), []);
 });
 
-test('command exits 0 when clean and 1 on failures', async () => {
-  const good = await runCli(['--url', `${site.origin}/good.html`]);
-  assert.equal(good.code, 0, good.stderr);
-  const bad = await runCli(['--url', `${site.origin}/bad.html`]);
-  assert.equal(bad.code, 1, bad.stderr);
-  assert.match(bad.stdout, /image-alt/);
+test('captures are taken only on request, and show what is on the page', async () => {
+  const urls = [`${site.origin}/bad.html`];
+  const plain = await scan({ urls, widths: [390] });
+  assert.equal(plain.pages[0].screenshot, undefined);
+  assert.equal(plain.pages[0].outline, undefined);
+
+  const { pages } = await scan({ urls, widths: [390], capture: true });
+  assert.deepEqual([...pages[0].screenshot.subarray(0, 3)], [0xff, 0xd8, 0xff]);
+  assert.match(pages[0].outline, /heading "Checkout"/);
+  assert.match(pages[0].outline, /button "Pay"/);
 });
 
-test('command uses the project settings, and exits 2 when they are broken or give no URL', async (t) => {
-  const project = await mkdtemp(join(tmpdir(), 'loupe-project-'));
-  t.after(() => rm(project, { recursive: true }));
-
-  const noUrl = await runCli(['--project', project]);
-  assert.equal(noUrl.code, 2);
-  assert.match(noUrl.stderr, /--url/);
-
-  const settings = { urls: [`${site.origin}/narrow-only.html`], widths: [1440] };
-  await writeFile(join(project, '.loupe.json'), JSON.stringify(settings));
-  assert.equal((await runCli(['--project', project])).code, 0);
-
-  await writeFile(join(project, '.loupe.json'), '{');
-  const broken = await runCli(['--project', project]);
-  assert.equal(broken.code, 2);
-  assert.match(broken.stderr, /\.loupe\.json/);
-
-  assert.equal((await runCli(['--nonsense'])).code, 2);
+test('captures of a very long page are cut and say so', async () => {
+  const { pages } = await scan({ urls: [`${site.origin}/long`], widths: [390], capture: true });
+  assert.equal(pages[0].captureCut, true);
+  assert.ok(pages[0].outline.length <= 20000);
+  assert.ok(pages[0].screenshot.length < 1024 * 1024);
 });

@@ -118,6 +118,8 @@ Each tenet is one Markdown file, so contributors can edit one without touching c
 - Uses `axe-core` in the user's installed Chrome through `playwright-core`. If Chrome is missing, it says so and stops. It does not download a browser.
 - Scans at 390, 1024 and 1440 px by default.
 - Returns rule, WCAG criteria, element, page and width for each result, plus axe's "incomplete" results as "needs a person".
+- On request, also returns a screenshot and an outline of roles and names at each width, so a review of a URL can judge the page and not only the scan results. Very long pages are cut, and the result says so.
+- Reports redirects and the number of results hidden by exceptions, so neither reads as a clean pass.
 - Opens only `http` and `https` addresses that the user supplies.
 
 Every report states that automated checks find only part of all accessibility problems.

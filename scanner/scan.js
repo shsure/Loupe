@@ -6,6 +6,8 @@ import { isExcepted, isWebAddress } from './config.js';
 const wcagTags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 const settleMs = 500;
 const viewportHeight = 900;
+const captureHeight = 4000;
+const outlineLength = 20000;
 
 export class ChromeMissingError extends Error {
   name = 'ChromeMissingError';
@@ -94,7 +96,24 @@ async function runAxe(page) {
   );
 }
 
-async function visit(context, url, timeoutMs) {
+// Shows a reviewer what is on the page: a picture, and the names and roles assistive technology gets.
+async function capturePage(page, width) {
+  const pageHeight = await page.evaluate(() => document.documentElement.scrollHeight);
+  const screenshot = await page.screenshot({
+    type: 'jpeg',
+    quality: 70,
+    fullPage: true,
+    clip: { x: 0, y: 0, width, height: Math.min(Math.max(pageHeight, 1), captureHeight) },
+  });
+  const outline = await page.locator('body').ariaSnapshot();
+  return {
+    screenshot,
+    outline: outline.slice(0, outlineLength),
+    captureCut: pageHeight > captureHeight || outline.length > outlineLength,
+  };
+}
+
+async function visit(context, { url, width, timeoutMs, capture }) {
   const page = await context.newPage();
   const response = await page.goto(url, { waitUntil: 'load', timeout: timeoutMs });
   await page.waitForTimeout(settleMs);
@@ -104,12 +123,16 @@ async function visit(context, url, timeoutMs) {
   if (response && response.status() >= 400) {
     throw new Error(`The server answered with HTTP ${response.status()}`);
   }
-  return { axeResult: await runAxe(page), finalUrl: page.url() };
+  return {
+    axeResult: await runAxe(page),
+    captured: capture ? await capturePage(page, width) : {},
+    finalUrl: page.url(),
+  };
 }
 
 const withoutHash = (address) => new URL(address).href.replace(/#.*$/, '');
 
-export async function scan({ urls, widths, exceptions = [], timeoutMs = 30000 }) {
+export async function scan({ urls, widths, exceptions = [], timeoutMs = 30000, capture = false }) {
   const result = { findings: [], errors: [], pages: [], excepted: 0 };
   const browser = await launchChrome();
   try {
@@ -123,8 +146,10 @@ export async function scan({ urls, widths, exceptions = [], timeoutMs = 30000 })
         let context;
         try {
           context = await browser.newContext({ viewport: { width, height: viewportHeight } });
-          const visited = await withDeadline(visit(context, url, timeoutMs), timeoutMs);
-          const { axeResult, finalUrl } = visited;
+          const { axeResult, captured, finalUrl } = await withDeadline(
+            visit(context, { url, width, timeoutMs, capture }),
+            timeoutMs,
+          );
           const findings = [
             ...toFindings(axeResult.violations, 'fail', url, width),
             ...toFindings(axeResult.incomplete, 'needs-person', url, width),
@@ -137,6 +162,7 @@ export async function scan({ urls, widths, exceptions = [], timeoutMs = 30000 })
             page: url,
             width,
             ...(withoutHash(finalUrl) !== withoutHash(url) && { redirectedTo: finalUrl }),
+            ...captured,
           });
         } catch (error) {
           const [firstLine] = error.message.split('\n');

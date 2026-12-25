@@ -43,6 +43,17 @@ test('server lists scan_page and returns findings over stdio', async () => {
   assert.deepEqual(result.pages.map((page) => page.width), [390]);
 });
 
+test('capture adds an image and an outline, and keeps them out of the result', async () => {
+  const url = `${site.origin}/bad.html`;
+  const { content } = await call({ url, widths: [390, 1440], capture: true });
+  assert.deepEqual(content.map((item) => item.type), ['text', 'text', 'image', 'text', 'image']);
+  assert.deepEqual(JSON.parse(content[0].text).pages, [{ page: url, width: 390 }, { page: url, width: 1440 }]);
+  assert.match(content[1].text, /390 px/);
+  assert.match(content[1].text, /button "Pay"/);
+  assert.equal(content[2].mimeType, 'image/jpeg');
+  assert.match(content[3].text, /1440 px/);
+});
+
 test('widths come from the project settings when the call gives none', async (t) => {
   const settings = join(project, '.loupe.json');
   t.after(() => rm(settings));
