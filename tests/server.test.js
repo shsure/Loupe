@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { access, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
@@ -73,8 +73,12 @@ test('bad arguments are reported as tool errors', async () => {
 });
 
 test('plugin starts the server with node and a full plugin path', async () => {
-  const { mcpServers } = JSON.parse(await readFile(join(root, '.mcp.json'), 'utf8'));
-  assert.deepEqual(mcpServers, {
+  const manifest = await readFile(join(root, '.claude-plugin', 'plugin.json'), 'utf8');
+  assert.deepEqual(JSON.parse(manifest).mcpServers, {
     loupe: { command: 'node', args: ['${CLAUDE_PLUGIN_ROOT}/scanner/server.js'] },
   });
+});
+
+test('the repository has no .mcp.json, which would fail for anyone who opens it as a project', async () => {
+  await assert.rejects(access(join(root, '.mcp.json')), { code: 'ENOENT' });
 });
