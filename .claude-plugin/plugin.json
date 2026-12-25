@@ -1,0 +1,19 @@
+{
+  "name": "loupe",
+  "displayName": "Loupe",
+  "version": "0.1.0",
+  "description": "Reviews interfaces against 15 UX tenets and WCAG 2.2, with evidence for every finding.",
+  "author": {
+    "name": "Suresh Veeramachaneni"
+  },
+  "homepage": "https://github.com/shsure/Loupe",
+  "repository": "https://github.com/shsure/Loupe",
+  "license": "MIT",
+  "keywords": ["accessibility", "wcag", "ux", "heuristics", "design-review"],
+  "mcpServers": {
+    "loupe": {
+      "command": "node",
+      "args": ["${CLAUDE_PLUGIN_ROOT}/scanner/server.js"]
+    }
+  }
+}

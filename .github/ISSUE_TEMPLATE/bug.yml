@@ -1,0 +1,23 @@
+name: Bug
+description: Loupe crashed, missed something it should catch, or reported something wrong.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: sample
+    attributes:
+      label: Smallest HTML or JSX that shows it
+      description: Remove anything private first. Issues are public.
+      render: html
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: Loupe, Claude Code, Node, Chrome and operating system.
+    validations:
+      required: true

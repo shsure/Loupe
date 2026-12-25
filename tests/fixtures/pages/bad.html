@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Checkout</title>
+    <style>
+      body { background: #fff; color: #222; font: 16px sans-serif; }
+      .hint { color: #bbb; }
+      .banner { background-image: linear-gradient(90deg, #000, #fff); color: #777; padding: 1rem; }
+      .invalid { border: 2px solid #c00; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Checkout</h1>
+      <img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" width="80" height="80">
+      <p class="banner">Free delivery this week</p>
+      <form>
+        <p>Card number</p>
+        <input id="card" class="invalid">
+        <p class="hint">We never store your card</p>
+        <p>Something went wrong.</p>
+        <button type="submit">Pay</button>
+      </form>
+    </main>
+  </body>
+</html>

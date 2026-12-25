@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Live scores</title>
+  </head>
+  <body>
+    <main>
+      <h1>Live scores</h1>
+      <p id="updates">0 updates</p>
+    </main>
+    <script>
+      let count = 0;
+      setInterval(() => {
+        fetch('/good.html?' + count);
+        count += 1;
+        document.getElementById('updates').textContent = count + ' updates';
+      }, 50);
+    </script>
+  </body>
+</html>
