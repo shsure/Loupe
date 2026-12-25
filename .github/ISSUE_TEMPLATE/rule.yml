@@ -1,0 +1,30 @@
+name: Edit gate rule
+description: Suggest a new rule for the edit gate, or a change to one.
+labels: [rule]
+body:
+  - type: textarea
+    id: failure
+    attributes:
+      label: What fails, and who does it affect?
+    validations:
+      required: true
+  - type: input
+    id: wcag
+    attributes:
+      label: WCAG 2.2 criterion, level A or AA
+    validations:
+      required: true
+  - type: textarea
+    id: samples
+    attributes:
+      label: One sample that must fail and one that must pass
+      render: html
+    validations:
+      required: true
+  - type: textarea
+    id: certainty
+    attributes:
+      label: When can't this be known from one file?
+      description: The gate reports only what is certain, so list the cases it has to leave alone.
+    validations:
+      required: true

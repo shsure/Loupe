@@ -31,8 +31,11 @@ test('action.yml passes inputs through env, never inside a run script', async ()
 });
 
 test('every action used is pinned to a full commit', async () => {
+  const workflow = await readFile(join(root, '.github', 'workflows', 'ci.yml'), 'utf8');
   const action = await readFile(join(root, 'action.yml'), 'utf8');
-  for (const [, reference] of action.matchAll(/uses: (\S+)/g)) {
+  const references = [...(workflow + action).matchAll(/uses: (\S+)/g)];
+  assert.equal(references.length, 2);
+  for (const [, reference] of references) {
     assert.match(reference, /@[0-9a-f]{40}$/);
   }
 });
