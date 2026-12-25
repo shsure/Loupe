@@ -6,7 +6,15 @@ export const dynamic = Symbol('dynamic');
 
 const templateSyntax = /\{\{|\{%|<%|\$\{/;
 const frameworkAttribute = /^(?:v|x|ng)-|[^\w:.-]|^[:.]/;
+const hiddenStyle = /display\s*:\s*none|visibility\s*:\s*hidden/i;
+const hiddenClasses = ['hidden', 'invisible', 'd-none'];
 const snippetLength = 200;
+
+// Web components and slots show content that is not known here, like any other component.
+const toKnownTag = (tag) => (tag.includes('-') || tag === 'slot' ? null : tag.toLowerCase());
+
+const hasHiddenClass = (value) =>
+  typeof value === 'string' && value.split(/\s+/).some((name) => hiddenClasses.includes(name));
 
 const toSnippet = (text) => text.replace(/\s+/g, ' ').trim().slice(0, snippetLength);
 
@@ -21,6 +29,7 @@ function createElement(details) {
     hasText: false,
     hasDynamicContent: false,
     ignoresClick: false,
+    isStyledHidden: false,
     parent: null,
     ...details,
   };
@@ -42,7 +51,7 @@ function parseHtml(source) {
       // Elements the parser adds, such as a missing <tbody>, have no place in the source.
       const location = node.sourceCodeLocation?.startTag ?? node.sourceCodeLocation;
       owner = createElement({
-        tag: node.tagName.toLowerCase(),
+        tag: toKnownTag(node.tagName),
         attributes: new Map(
           node.attrs.map(({ name, value }) => [
             name.toLowerCase(),
@@ -56,7 +65,12 @@ function parseHtml(source) {
           ? toSnippet(source.slice(location.startOffset, location.endOffset))
           : `<${node.tagName}>`,
       });
+      const style = owner.attributes.get('style');
       owner.ignoresClick = isHarmlessCode(owner.attributes.get('onclick'));
+      owner.isStyledHidden =
+        style === dynamic ||
+        hiddenStyle.test(style ?? '') ||
+        hasHiddenClass(owner.attributes.get('class'));
       parent?.children.push(owner);
       elements.push(owner);
     }
@@ -89,8 +103,19 @@ function isHarmlessHandler(node) {
   );
 }
 
+// Matches style={{ display: 'none' }}, and a display that is only known when the code runs.
+function isHiddenStyle(attribute) {
+  const properties = attribute?.value?.expression?.properties ?? [];
+  return properties.some(
+    ({ key, value }) =>
+      ['display', 'visibility'].includes(key?.name) &&
+      (value.type !== 'StringLiteral' || ['none', 'hidden'].includes(value.value)),
+  );
+}
+
 function readJsxValue(value) {
-  if (value === null) return '';
+  // React renders <img aria-hidden> as aria-hidden="true".
+  if (value === null) return 'true';
   const node = value.type === 'JSXExpressionContainer' ? value.expression : value;
   if (node.type === 'StringLiteral' || node.type === 'NumericLiteral') {
     return String(node.value);
@@ -118,7 +143,7 @@ function parseJsx(source, extension) {
     const isNative = name.type === 'JSXIdentifier' && /^[a-z]/.test(name.name);
     const named = attributes.filter((attribute) => attribute.type === 'JSXAttribute');
     const element = createElement({
-      tag: isNative ? name.name.toLowerCase() : null,
+      tag: isNative ? toKnownTag(name.name) : null,
       attributes: new Map(
         named.map((attribute) => [toAttributeName(attribute.name), readJsxValue(attribute.value)]),
       ),
@@ -127,13 +152,21 @@ function parseJsx(source, extension) {
       line: node.openingElement.loc.start.line,
       snippet: toSnippet(source.slice(node.openingElement.start, node.openingElement.end)),
     });
-    const click = named.find((attribute) => toAttributeName(attribute.name) === 'onclick');
-    element.ignoresClick = isHarmlessHandler(click?.value?.expression);
+    const find = (wanted) =>
+      named.find((attribute) => toAttributeName(attribute.name) === wanted);
+    element.ignoresClick = isHarmlessHandler(find('onclick')?.value?.expression);
+    element.isStyledHidden =
+      isHiddenStyle(find('style')) || hasHiddenClass(element.attributes.get('classname'));
     element.hasDynamicContent =
       element.attributes.has('dangerouslysetinnerhtml') || element.attributes.has('children');
     elements.push(element);
 
-    for (const attribute of attributes) visit(attribute, element);
+    for (const attribute of attributes) {
+      // The component that receives an element can add attributes and content to it.
+      visit(attribute, element, (passed) => {
+        passed.openEnded = true;
+      });
+    }
     visitChildren(node.children, element);
     return element;
   }

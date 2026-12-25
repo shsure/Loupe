@@ -106,3 +106,21 @@ test('with only known failures, the report says no new failures, not no failures
   assert.match(report, /No new failures/);
   assert.doesNotMatch(report, /No failures found/);
 });
+
+test('a redirect to another page or an unchecked frame is listed as not checked', () => {
+  const pages = [{ page, width: 390, redirectedTo: 'http://localhost:3000/login' }];
+  const redirected = toMarkdown(result({ pages }));
+  assert.match(redirected, /Not checked \(1\)/);
+  assert.doesNotMatch(redirected, /No failures found/);
+
+  const uncheckedFrames = [{ page, width: 390, frame: 'https://maps.example/embed' }];
+  const framed = toMarkdown(result({ uncheckedFrames }));
+  assert.match(framed, /Not checked \(1\)/);
+  assert.match(framed, /maps\.example/);
+  assert.doesNotMatch(framed, /No failures found/);
+});
+
+test('a page that was still changing is marked', () => {
+  const report = toMarkdown(result({ pages: [{ page, width: 390, stillChanging: true }] }));
+  assert.match(report, /still changing/);
+});

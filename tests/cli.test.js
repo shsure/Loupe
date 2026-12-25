@@ -12,6 +12,7 @@ let changingBody = '';
 
 before(async () => {
   site = await startSite({
+    '/account': (request, response) => response.writeHead(302, { location: '/good.html' }).end(),
     '/changing.html': (request, response) =>
       response
         .writeHead(200, { 'content-type': 'text/html' })
@@ -131,4 +132,21 @@ test('--summary adds to the file, and is written even when a page fails to load'
   const text = await readFile(summary, 'utf8');
   assert.match(text, /^Earlier step/);
   assert.match(text, /Not checked/);
+});
+
+test('a redirect to another page exits 2, because the page asked for was not checked', async (t) => {
+  const project = await mkdtemp(join(tmpdir(), 'loupe-redirect-'));
+  t.after(() => rm(project, { recursive: true }));
+  const run = await runCli(['--project', project, '--url', `${site.origin}/account`]);
+  assert.equal(run.code, 2);
+  assert.doesNotMatch(run.stdout, /No (new )?failures/);
+  const update = await runCli(['--project', project, '--url', `${site.origin}/account`, '--update-baseline']);
+  assert.equal(update.code, 2);
+  assert.deepEqual(await readdir(project), []);
+});
+
+test('a project folder that does not exist exits 2', async () => {
+  const run = await runCli(['--project', '/no/such/folder', '--url', `${site.origin}/good.html`]);
+  assert.equal(run.code, 2);
+  assert.match(run.stderr, /no\/such\/folder/);
 });

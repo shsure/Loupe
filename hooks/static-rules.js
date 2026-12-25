@@ -5,8 +5,14 @@ import { dynamic, parseMarkup } from './parse-markup.js';
 
 const inputsWithoutLabel = ['hidden', 'submit', 'button', 'reset', 'image'];
 const interactiveTags = [
-  'a', 'area', 'audio', 'button', 'details', 'embed', 'iframe', 'input', 'label', 'object',
+  'a', 'area', 'audio', 'button', 'details', 'dialog', 'embed', 'iframe', 'input', 'label', 'object',
   'option', 'select', 'summary', 'textarea', 'video',
+];
+
+// Containers that can't sit inside a <label>, unlike a <div> that another file may wrap in one.
+const outsideLabelTags = [
+  'article', 'aside', 'body', 'dialog', 'fieldset', 'footer', 'form', 'header', 'main', 'nav',
+  'ol', 'section', 'table', 'ul',
 ];
 
 const isDynamic = (value) => value === dynamic;
@@ -21,8 +27,10 @@ function hasAncestor(element, matches) {
   return false;
 }
 
-const hidesItself = ({ attributes }) =>
-  attributes.has('hidden') || ['true', dynamic].includes(attributes.get('aria-hidden'));
+const hidesItself = ({ attributes, isStyledHidden }) =>
+  isStyledHidden ||
+  attributes.has('hidden') ||
+  ['true', dynamic].includes(attributes.get('aria-hidden'));
 const isHidden = (element) => hidesItself(element) || hasAncestor(element, hidesItself);
 const isInComponent = (element) => hasAncestor(element, ({ tag }) => tag === null);
 
@@ -53,6 +61,11 @@ function imageHasNoAlt(element) {
   );
 }
 
+// A file input is often hidden by its class, or opened from a button through a ref.
+const isStyledFilePicker = ({ attributes }) =>
+  attributes.get('type') === 'file' &&
+  ['class', 'classname', 'ref', 'style'].some((name) => attributes.has(name));
+
 function fieldHasNoName(element, context) {
   const type = element.attributes.get('type');
   const isField =
@@ -62,8 +75,8 @@ function fieldHasNoName(element, context) {
       !inputsWithoutLabel.includes(type?.toLowerCase()));
   return (
     isField &&
-    // A field on its own can be placed inside a label by whoever uses this file.
-    element.parent !== null &&
+    !isStyledFilePicker(element) &&
+    hasAncestor(element, ({ tag }) => outsideLabelTags.includes(tag)) &&
     !isInComponent(element) &&
     !hasFilled(element, 'aria-label', 'aria-labelledby', 'title', 'placeholder') &&
     !isLabelled(element, context) &&
@@ -89,10 +102,12 @@ const containsControl = (element) =>
 
 function clickNeedsMouse(element) {
   const { tag, attributes, parent } = element;
-  const isPlainAnchor = tag === 'a' && !attributes.has('href') && parent?.tag !== null;
+  const isPlainAnchor = tag === 'a' && !attributes.has('href');
   return (
     attributes.has('onclick') &&
     !element.ignoresClick &&
+    // A component can pass a role and key handling to the element directly inside it.
+    parent?.tag !== null &&
     (isPlainAnchor || !interactiveTags.includes(tag)) &&
     !['role', 'onkeydown', 'onkeyup', 'onkeypress', 'contenteditable'].some((name) =>
       attributes.has(name),

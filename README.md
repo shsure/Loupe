@@ -63,7 +63,7 @@ When Claude edits an `.html`, `.jsx` or `.tsx` file, Loupe checks for five failu
 - a click handler that works only with a mouse
 - a positive `tabindex`
 
-It stays silent about failures that were already there, and about anything it can't be sure of, such as spread props or custom components. By default it warns and lets the edit through. It does not see files changed by shell commands.
+It stays silent about failures that were already there, and about anything it can't be sure of, such as spread props or custom components. If it still flags correct code, add an exception and please [report it](https://github.com/shsure/Loupe/issues). By default it warns and lets the edit through. It does not see files changed by shell commands.
 
 ## Settings
 
@@ -108,8 +108,14 @@ node scanner/cli.js --project /path/to/your/project --update-baseline
 
 The command exits with 0 when there is nothing new, 1 on new failures, and 2 when something could not be checked.
 
+A page that redirects to a different path, such as a sign-in form, counts as not checked. If the redirect is expected, list the final address.
+
 ## Limits
 
+- The scanner waits up to 5 seconds for a page to settle after it loads. Content that arrives later, or only after a click, is not scanned. Reports mark pages that were still changing.
+- Embedded frames that block scripts can't be scanned. Reports list them, and they do not change the exit code.
+- The baseline and the edit gate compare counts. If one failure is fixed and a near-identical one appears in the same change, the new one can count as known.
+- Ids made only of random letters look new on every load. Give those elements a fixed id, or add an exception.
 - Pages behind a login, PDFs, native apps and email are not supported.
 - The edit gate does not read Vue, Svelte or server templates. The scanner still covers the pages they produce.
 - No automatic fixes. Ask Claude to fix a finding.

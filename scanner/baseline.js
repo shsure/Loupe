@@ -1,4 +1,5 @@
 import { readFile, writeFile } from 'node:fs/promises';
+import { landedElsewhere } from './address.js';
 
 const version = 1;
 
@@ -6,14 +7,21 @@ export class BaselineError extends Error {
   name = 'BaselineError';
 }
 
-// Frameworks number ids afresh on each load: radix-12, :r1a:, _r_3_.
-const hideNumbers = (id) =>
-  id.replace(/(\\?:r|«r|_r_)[0-9a-z]+(\\?:|»|_)/g, '$1#$2').replace(/\d+/g, '#');
+// Frameworks create ids afresh on each load: radix-12, :r1a:, _r_3_, f-zm4nb9. A short name
+// with a number keeps its name. A longer mix of letters and digits is taken as random.
+const hideGenerated = (id) =>
+  id
+    .replace(/(\\?:r|«r|_r_)[0-9a-z]+(\\?:|»|_)/g, '$1#$2')
+    .replace(/[a-z0-9]*\d[a-z0-9]*/gi, (part) =>
+      /^[a-z]{0,3}\d+$/i.test(part) && (part.length < 5 || /^\d+$/.test(part))
+        ? part.replace(/\d+/, '#')
+        : '#',
+    );
 
 const toStableElement = (element) =>
   element
-    .replace(/#(?:\\[0-9a-f]{1,6}\s?|\\.|[\w-]|[^\x00-\x7f])+/gi, hideNumbers)
-    .replace(/\[(?:id|for|aria-(?:controls|labelledby|describedby|owns))="[^"]*"\]/g, hideNumbers);
+    .replace(/#(?:\\[0-9a-f]{1,6}\s?|\\.|[\w-]|[^\x00-\x7f])+/gi, hideGenerated)
+    .replace(/="[^"]*"/g, hideGenerated);
 
 const toEntry = ({ rule, page, width, element }) => ({
   rule,
@@ -54,7 +62,9 @@ export function compare(result, baseline) {
 
   const toVisit = (path, width) => JSON.stringify([path, width]);
   const visited = new Set(
-    result.pages.map(({ page, width }) => toVisit(new URL(page).pathname, width)),
+    result.pages
+      .filter((visit) => !landedElsewhere(visit))
+      .map(({ page, width }) => toVisit(new URL(page).pathname, width)),
   );
   const fixed = entries
     .map((entry) => ({ ...entry, count: remaining.get(toKey(entry)) }))

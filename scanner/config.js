@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { isWebAddress } from './address.js';
 
 const fileName = '.loupe.json';
 const gateModes = ['off', 'warn', 'block'];
@@ -14,10 +15,6 @@ export const defaults = {
 
 export class ConfigError extends Error {
   name = 'ConfigError';
-}
-
-export function isWebAddress(address) {
-  return URL.canParse(address) && ['http:', 'https:'].includes(new URL(address).protocol);
 }
 
 export function areWidths(widths) {

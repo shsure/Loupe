@@ -44,6 +44,8 @@ If the target is a URL, call Loupe's `scan_page` tool with `capture` set to true
 - `fail` findings go under WCAG failures.
 - `needs-person` findings go under "Needs a person", as questions.
 - Anything in `errors` was **not checked**. Say so at the top of the report. If nothing loaded, report that, give no scores for the page, and stop.
+- Each entry in `uncheckedFrames` is an embedded part of the page that was **not checked**. List it at the top too.
+- If a page has `stillChanging`, say that later content may be missing.
 - If a page has `redirectedTo`, say which page was really scanned. A sign-in page is not the page the user asked about.
 - If `excepted` is above 0, say how many results the project's exceptions hide.
 

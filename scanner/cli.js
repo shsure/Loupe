@@ -1,6 +1,7 @@
-import { appendFile } from 'node:fs/promises';
+import { access, appendFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { parseArgs } from 'node:util';
+import { landedElsewhere } from './address.js';
 import { compare, readBaseline, toBaseline, writeBaseline } from './baseline.js';
 import { isExcepted, loadConfig } from './config.js';
 import { toMarkdown } from './report.js';
@@ -29,6 +30,9 @@ async function run() {
     },
   });
   const isUpdate = values['update-baseline'];
+  await access(values.project).catch(() => {
+    throw new Error(`The project folder ${values.project} does not exist.`);
+  });
   const { urls: configUrls, widths, exceptions, baseline } = await loadConfig(values.project);
   const urls = values.url ?? configUrls;
   if (urls.length === 0) {
@@ -45,7 +49,7 @@ async function run() {
     await appendFile(values.summary, report);
   }
 
-  if (result.errors.length > 0) {
+  if (result.errors.length > 0 || result.pages.some(landedElsewhere)) {
     if (isUpdate) {
       throw new Error('Some pages were not checked, so the baseline was not updated.');
     }

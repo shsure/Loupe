@@ -116,3 +116,26 @@ test('reading a baseline: missing is null, damaged throws', async (t) => {
   }
   assert.ok(await readFile(path, 'utf8'));
 });
+
+test('a page that redirected somewhere else is never reported as fixed', () => {
+  const baseline = toBaseline(result([finding()]));
+  const redirectedTo = 'http://localhost:3000/login';
+  const current = result([], { pages: [{ page, width: 390, redirectedTo }] });
+  assert.deepEqual(counts(compare(current, baseline)), [0, 0, 0]);
+  const slash = result([], { pages: [{ page, width: 390, redirectedTo: `${page}/` }] });
+  assert.deepEqual(counts(compare(slash, baseline)), [0, 0, 1]);
+});
+
+test('random ids and numbered names do not create new failures', () => {
+  const pairs = [
+    ['#f-zm4nb9', '#f-q81xk2'],
+    ['#zmnb94 > input', '#ktqw07 > input'],
+    ['input[name="n-2"]', 'input[name="n-31"]'],
+    ['#\\:r1\\:', '#\\:r2f\\:'],
+  ];
+  for (const [before, after] of pairs) {
+    const baseline = toBaseline(result([finding({ element: before })]));
+    const current = result([finding({ element: after })]);
+    assert.deepEqual(counts(compare(current, baseline)), [0, 1, 0], before);
+  }
+});

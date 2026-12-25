@@ -165,3 +165,34 @@ test('newViolations reports a rule only when its count rises', () => {
   assert.deepEqual(newViolations([a], [a, a]), [a]);
   assert.deepEqual(newViolations([a], [a, violation('<input>', 'field-name')]).length, 1);
 });
+
+test('correct code that only looks wrong is not flagged', () => {
+  const correct = [
+    '<div><input type="file" className="hidden" ref={file} /><button>Upload</button></div>',
+    '<div><input type="file" ref={file} /><button>Upload</button></div>',
+    '<div><input name="x" style={{ display: "none" }} /></div>',
+    '<Trans components={{ a: <a href="/terms" /> }} />',
+    '<Button render={<a href="/x" />}>Go</Button>',
+    '<sl-button onClick={save}>Save</sl-button>',
+    '<button><my-icon label="Close"></my-icon></button>',
+    '<button><slot></slot></button>',
+    '<img aria-hidden src="a.png" />',
+    '<dialog onClick={closeOnBackdrop}>Text</dialog>',
+    '<Trigger asChild><div onClick={open}>Open</div></Trigger>',
+  ];
+  for (const markup of correct) assert.deepEqual(rulesIn(jsx(markup)), [], markup);
+
+  const correctHtml = [
+    '<form><mat-form-field><mat-label>Email</mat-label><input matInput></mat-form-field></form>',
+    '<my-button onclick="save()">Save</my-button>',
+    '<button><ng-content></ng-content></button>',
+    '<form><input name="x" style="display: none"></form>',
+  ];
+  for (const markup of correctHtml) assert.deepEqual(rulesIn(page(markup), '.html'), [], markup);
+});
+
+test('a field in a component whose outer element could sit in a label is not flagged', () => {
+  const field = (outer) => `const F = () => <${outer} className="wrap"><input name="email" /></${outer}>;`;
+  assert.deepEqual(rulesIn(field('div')), []);
+  assert.deepEqual(rulesIn(field('form')), ['field-name']);
+});
