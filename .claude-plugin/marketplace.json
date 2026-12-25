@@ -1,0 +1,15 @@
+{
+  "name": "loupe",
+  "description": "Usability and accessibility reviews for Claude Code.",
+  "owner": {
+    "name": "Suresh Veeramachaneni"
+  },
+  "plugins": [
+    {
+      "name": "loupe",
+      "displayName": "Loupe",
+      "source": "./",
+      "description": "Reviews interfaces against 15 UX tenets and WCAG 2.2, with evidence for every finding."
+    }
+  ]
+}

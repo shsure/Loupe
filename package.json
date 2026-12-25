@@ -1,0 +1,26 @@
+{
+  "name": "loupe",
+  "version": "0.1.0",
+  "description": "Reviews interfaces against 15 UX tenets and WCAG 2.2, inside Claude Code.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "homepage": "https://github.com/shsure/Loupe",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/shsure/Loupe.git"
+  },
+  "engines": {
+    "node": "^22.18.0 || >=24.11.0"
+  },
+  "scripts": {
+    "test": "node --test \"tests/**/*.test.js\""
+  },
+  "dependencies": {
+    "@babel/parser": "8.1.9",
+    "@modelcontextprotocol/sdk": "1.32.3",
+    "axe-core": "4.14.1",
+    "parse5": "8.1.1",
+    "playwright-core": "1.66.1"
+  }
+}
