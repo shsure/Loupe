@@ -124,7 +124,7 @@ test('every source in a tenet file appears in CREDITS.md', async () => {
 });
 
 test('skills pre-approve only read-only tools', async () => {
-  for (const skill of ['review', 'scan']) {
+  for (const skill of ['review', 'scan', 'setup']) {
     const [, tools] = /^allowed-tools: (.+)$/m.exec(await read('skills', skill, 'SKILL.md'));
     for (const tool of tools.split(',')) {
       assert.ok(['Read', 'Grep', 'Glob', 'LS'].includes(tool.trim()), `${skill}: ${tool}`);

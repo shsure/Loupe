@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
@@ -8,9 +8,15 @@ import { startSite } from './helpers/site.js';
 
 const cliPath = join(import.meta.dirname, '..', 'scanner', 'cli.js');
 let site;
+let changingBody = '';
 
 before(async () => {
-  site = await startSite();
+  site = await startSite({
+    '/changing.html': (request, response) =>
+      response
+        .writeHead(200, { 'content-type': 'text/html' })
+        .end(`<!doctype html><html lang="en"><title>Page</title><main>${changingBody}</main></html>`),
+  });
 });
 after(() => site.close());
 
@@ -69,4 +75,60 @@ test('command uses the project settings, and exits 2 when they are broken or giv
   assert.match(broken.stderr, /\.loupe\.json/);
 
   assert.equal((await runCli(['--nonsense'])).code, 2);
+});
+
+test('--update-baseline accepts the backlog, and later runs fail only on new failures', async (t) => {
+  const project = await mkdtemp(join(tmpdir(), 'loupe-backlog-'));
+  t.after(() => rm(project, { recursive: true }));
+  const settings = { urls: [`${site.origin}/changing.html`], widths: [390] };
+  await writeFile(join(project, '.loupe.json'), JSON.stringify(settings));
+  const summary = join(project, 'summary.md');
+  const run = (...args) => runCli(['--project', project, ...args]);
+  const image = (id) => `<img id="${id}" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" width="40" height="40">`;
+
+  changingBody = image('first');
+  assert.equal((await run()).code, 1);
+  const updated = await run('--update-baseline');
+  assert.equal(updated.code, 0, updated.stderr);
+  assert.match(updated.stdout, /\.loupe-baseline\.json/);
+
+  const unchanged = await run('--summary', summary);
+  assert.equal(unchanged.code, 0);
+  assert.match(await readFile(summary, 'utf8'), /Known failures \(1\)/);
+
+  changingBody = image('first') + image('second');
+  const added = await run();
+  assert.equal(added.code, 1);
+  assert.match(added.stdout, /New failures \(1\)/);
+  assert.match(added.stdout, /#second/);
+
+  changingBody = '<p>Fixed</p>';
+  const fixed = await run();
+  assert.equal(fixed.code, 0);
+  assert.match(fixed.stdout, /Fixed since the baseline \(1\)/);
+
+  await writeFile(join(project, '.loupe-baseline.json'), '{');
+  const damaged = await run();
+  assert.equal(damaged.code, 2);
+  assert.match(damaged.stderr, /\.loupe-baseline\.json/);
+});
+
+test('--update-baseline refuses to write when the scan had errors', async (t) => {
+  const project = await mkdtemp(join(tmpdir(), 'loupe-refuse-'));
+  t.after(() => rm(project, { recursive: true }));
+  const run = await runCli(['--project', project, '--url', 'http://127.0.0.1:1/', '--update-baseline']);
+  assert.equal(run.code, 2);
+  assert.match(run.stderr, /baseline was not updated/);
+  assert.deepEqual(await readdir(project), []);
+});
+
+test('--summary adds to the file, and is written even when a page fails to load', async (t) => {
+  const project = await mkdtemp(join(tmpdir(), 'loupe-summary-'));
+  t.after(() => rm(project, { recursive: true }));
+  const summary = join(project, 'summary.md');
+  await writeFile(summary, 'Earlier step\n');
+  await runCli(['--project', project, '--url', 'http://127.0.0.1:1/', '--summary', summary]);
+  const text = await readFile(summary, 'utf8');
+  assert.match(text, /^Earlier step/);
+  assert.match(text, /Not checked/);
 });

@@ -33,9 +33,8 @@ function groupByWidth(entries, toKey) {
 
 const section = (title, lines) => (lines.length > 0 ? [`## ${title}`, lines.join('\n')] : []);
 
-function findingLines(findings, status) {
-  const matching = findings.filter((finding) => finding.status === status);
-  return groupByWidth(matching, ({ rule, page, element }) => [rule, page, element]).map(
+function findingLines(findings) {
+  return groupByWidth(findings, ({ rule, page, element }) => [rule, page, element]).map(
     ({ rule, impact, wcag, message, element, page, widths }) =>
       [
         `- **${escapeText(rule)}**`,
@@ -47,9 +46,33 @@ function findingLines(findings, status) {
   );
 }
 
-export function toMarkdown({ findings, errors, pages, excepted = 0 }) {
-  const failures = findingLines(findings, 'fail');
-  const uncertain = findingLines(findings, 'needs-person');
+const findingSection = (title, findings) => {
+  const lines = findingLines(findings);
+  return section(`${title} (${lines.length})`, lines);
+};
+
+function failureSections(failures, comparison, isComplete) {
+  if (!comparison) {
+    return failures.length === 0 && isComplete
+      ? ['No failures found by the automated checks.']
+      : findingSection('Failures', failures);
+  }
+  const { added, known, fixed } = comparison;
+  const fixedLines = groupByWidth(fixed, ({ rule, path, element }) => [rule, path, element]).map(
+    ({ rule, path, element, widths }) =>
+      `- **${escapeText(rule)}**: ${toCode(element)} on ${toCode(path)} at ${widths.join(', ')} px`,
+  );
+  return [
+    ...findingSection('New failures', added),
+    ...(added.length === 0 && isComplete ? ['No new failures since the baseline.'] : []),
+    ...findingSection('Known failures', known),
+    ...section(`Fixed since the baseline (${fixedLines.length})`, fixedLines),
+  ];
+}
+
+export function toMarkdown({ findings, errors, pages, excepted = 0 }, comparison) {
+  const failures = findings.filter(({ status }) => status === 'fail');
+  const uncertain = findings.filter(({ status }) => status === 'needs-person');
   const missed = groupByWidth(errors, ({ page, message }) => [page, message]).map(
     ({ page, message, widths }) =>
       `- ${toCode(page)} at ${widths.join(', ')} px: ${escapeText(message)}`,
@@ -64,11 +87,8 @@ export function toMarkdown({ findings, errors, pages, excepted = 0 }) {
   return [
     '# Loupe scan',
     ...section(`Not checked (${missed.length})`, missed),
-    ...section(`Failures (${failures.length})`, failures),
-    ...(failures.length === 0 && missed.length === 0
-      ? ['No failures found by the automated checks.']
-      : []),
-    ...section(`Needs a person (${uncertain.length})`, uncertain),
+    ...failureSections(failures, comparison, errors.length === 0),
+    ...findingSection('Needs a person', uncertain),
     ...section('Checked', checked),
     ...(excepted > 0 ? [`${excepted} results hidden by exceptions in \`.loupe.json\`.`] : []),
     limits,

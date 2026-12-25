@@ -83,3 +83,26 @@ test('page text containing Markdown or HTML is escaped', () => {
   assert.ok(report.includes('\\*\\*bold'));
   assert.ok(report.includes('``a[title="`</code><script>x</script> # Heading"]``'));
 });
+
+test('with a baseline, new failures come first and known ones are listed apart', () => {
+  const [added, known] = [finding({ element: '#new' }), finding({ element: '#old' })];
+  const fixed = [{ rule: 'image-alt', path: '/checkout', width: 390, element: 'img', count: 1 }];
+  const report = toMarkdown(result({ findings: [known, added] }), {
+    added: [added],
+    known: [known],
+    fixed,
+  });
+  assert.match(report, /New failures \(1\)/);
+  assert.match(report, /Known failures \(1\)/);
+  assert.match(report, /Fixed since the baseline \(1\)/);
+  assert.ok(report.indexOf('#new') < report.indexOf('#old'));
+  assert.doesNotMatch(report, /No failures found/);
+});
+
+test('with only known failures, the report says no new failures, not no failures', () => {
+  const known = finding();
+  const comparison = { added: [], known: [known], fixed: [] };
+  const report = toMarkdown(result({ findings: [known] }), comparison);
+  assert.match(report, /No new failures/);
+  assert.doesNotMatch(report, /No failures found/);
+});
