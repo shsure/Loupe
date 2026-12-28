@@ -30,4 +30,4 @@ Record, but do not score:
 
 - [Dark Patterns in UX](https://uxdesign.cc/dark-patterns-in-ux-design-7009a83b233c), uxdesign.cc. Title and author not yet checked.
 - [Sinister UX](https://uxplanet.org/sinister-ux-how-to-recognize-and-avoid-dark-ux-patterns-95acdb15767f), uxplanet.org. Title and author not yet checked.
-- [Why I’m loosing faith in UX](https://creativegood.com/blog/21/losing-faith-in-ux.html), creativegood.com. Title and author not yet checked.
+- [Why I’m loosing faith in UX](https://creativegood.com/blog/21/losing-faith-in-ux.html), creativegood.com. “Why I'm losing faith in UX”, by Mark Hurst.

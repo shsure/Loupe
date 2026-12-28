@@ -26,4 +26,4 @@ People arrive with habits from other products. Key components should behave the 
 
 - [Apps Dissection : UX Patterns](https://brianlovin.com/design-details), brianlovin.com. Title and author not yet checked.
 - [Little Big Things: UX Patterns](https://littlebigdetails.com/), littlebigdetails.com. Title and author not yet checked.
-- [Recognition over Recall: Leveraging Memory in Interface Design](https://ux360.design/recognition-over-recall/), ux360.design. Title and author not yet checked.
+- [Recognition over Recall: Leveraging Memory in Interface Design](https://ux360.design/recognition-over-recall/), ux360.design. “Recognition Over Recall: Examples on how we can leverage memory in interface design”, by Shirish Shikhrakar.

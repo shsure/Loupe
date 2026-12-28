@@ -27,4 +27,4 @@ Time invested in a product should pay off. This looks at what gets better for th
 ## Sources
 
 - [Designing for Advanced users](https://uxdesign.cc/designing-for-advanced-users-cfc95c058cbd), uxdesign.cc. Title and author not yet checked.
-- [UX Curve](https://www.researchgate.net/publication/220054595_UX_Curve_A_method_for_evaluating_long-term_user_experience), researchgate.net. Title and author not yet checked.
+- [UX Curve](https://www.researchgate.net/publication/220054595_UX_Curve_A_method_for_evaluating_long-term_user_experience), researchgate.net. Page not opened. Library records list “UX Curve: A method for evaluating long-term user experience”, by Sari Kujala, Virpi Roto, Kaisa Väänänen-Vainio-Mattila, Evangelos Karapanos and Arto Sinnelä.

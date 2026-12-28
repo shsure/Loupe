@@ -24,5 +24,5 @@ People use products in ways nobody planned. This checks whether the team looks f
 ## Sources
 
 - [Unintented Consequesnces in Design](https://uxdesign.cc/unintended-consequences-in-design-7c652f83cbd3), uxdesign.cc. Title and author not yet checked.
-- [The Joys of Polarity Mapping](https://uxmastery.com/the-joys-of-polarity-mapping/), uxmastery.com. Title and author not yet checked.
-- [User Feedback in UX](https://speckyboy.com/user-feedback-ux/), speckyboy.com. Title and author not yet checked.
+- [The Joys of Polarity Mapping](https://uxmastery.com/the-joys-of-polarity-mapping/), uxmastery.com. “The Joys of Polarity Mapping”, by Stephen P. Anderson.
+- [User Feedback in UX](https://speckyboy.com/user-feedback-ux/), speckyboy.com. “User Feedback in User Experience”, by Mira Brody.

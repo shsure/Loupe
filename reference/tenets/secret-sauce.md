@@ -27,4 +27,4 @@ Record, but do not score:
 
 ## Sources
 
-- [Is there a formula for delight?](https://uxmastery.com/formula-delight/), uxmastery.com. Title and author not yet checked.
+- [Is there a formula for delight?](https://uxmastery.com/formula-delight/), uxmastery.com. “Is There a Formula for Delight?”, by Ben Rowe.

@@ -30,5 +30,5 @@ Looks at the path from arriving to finishing the first task that matters. A new 
 ## Sources
 
 - [First Time User Experience](https://www.flowmapp.com/glossary-term/first-time-user-experience-ftue), flowmapp.com. Unavailable: page not found on 2026-12-25.
-- [The In depth Onboarding UX Resource](https://userpilot.com/blog/onboarding-ux/), userpilot.com. Title and author not yet checked.
+- [The In depth Onboarding UX Resource](https://userpilot.com/blog/onboarding-ux/), userpilot.com. The link now leads to “Onboarding UX Examples: 10 Best Flows and What AI is Changing about First User Experiences”, by Lisa Ballantyne.
 - [Guide to onboarding UX Patterns](https://uxdesign.cc/menu-of-ux-onboarding-patterns-and-when-to-use-them-3df2e3880fd1), uxdesign.cc. Title and author not yet checked.

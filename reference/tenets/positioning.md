@@ -25,5 +25,5 @@ Shows whether the product comes across the way the team intends. It compares the
 ## Sources
 
 - [Why UX is important to Branding](https://www.tronebrandenergy.com/blog/why-user-experience-ux-important-branding), tronebrandenergy.com. Title and author not yet checked.
-- [Branding is Dead, CX Design is King](https://www.toptal.com/designers/ux/cx-design), toptal.com. Title and author not yet checked.
-- [Branding & UX](https://www.dusted.com/digital/branding-and-user-experience), dusted.com. Title and author not yet checked.
+- [Branding is Dead, CX Design is King](https://www.toptal.com/designers/ux/cx-design), toptal.com. “CX Design: Why UX Is the Moment and CX Is the Memory”, by Micah Bowers.
+- [Branding & UX](https://www.dusted.com/digital/branding-and-user-experience), dusted.com. “Branding and user experience”. The page shows no author.

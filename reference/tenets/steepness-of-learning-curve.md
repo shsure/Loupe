@@ -28,6 +28,6 @@ Record, but do not score:
 
 ## Sources
 
-- [Learning Curve Theory](https://www.valamis.com/hub/learning-curve), valamis.com. Title and author not yet checked.
+- [Learning Curve Theory](https://www.valamis.com/hub/learning-curve), valamis.com. “What is the learning curve theory?”, by Kevin Groh.
 - [The Learning Curve Design problem](https://uxdesign.cc/the-learning-curve-design-problem-4d4dc2965098), uxdesign.cc. Title and author not yet checked.
 - [Help & Support Content](https://teamtreehouse.com/library/help-and-support-content), teamtreehouse.com. Title and author not yet checked.

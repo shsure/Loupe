@@ -28,5 +28,5 @@ Record, but do not score:
 ## Sources
 
 - [Guide to Design System](https://www.invisionapp.com/inside-design/guide-to-design-systems/), invisionapp.com. Unavailable: the address led to another company's home page on 2026-12-25.
-- [Inconsistency killed the cat](http://www.uxforthemasses.com/ux-design-consistency/), uxforthemasses.com. Title and author not yet checked.
+- [Inconsistency killed the cat](https://www.uxforthemasses.com/ux-design-consistency/), uxforthemasses.com. “Inconsistency killed the cat”, by Neil Turner.
 - [The best UX is consistent](https://blogs.sap.com/2019/03/12/the-best-user-experience-is-consistent-part-1-about-consistency/), blogs.sap.com. Title and author not yet checked.

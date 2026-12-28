@@ -29,5 +29,5 @@ Record, but do not score:
 ## Sources
 
 - [The cost of not finding Information](http://choo.fis.utoronto.ca/FIS/Courses/LIS2146/feldman.html), choo.fis.utoronto.ca. Title and author not yet checked.
-- [Excellent Beginner’s guide to IA](https://careerfoundry.com/en/blog/ux-design/a-beginners-guide-to-information-architecture/), careerfoundry.com. Title and author not yet checked.
-- [Low findability & Discoverability](https://www.nngroup.com/articles/navigation-ia-tests/), nngroup.com. Title and author not yet checked.
+- [Excellent Beginner’s guide to IA](https://careerfoundry.com/en/blog/ux-design/a-beginners-guide-to-information-architecture/), careerfoundry.com. “An Excellent Beginner’s Guide to Information Architecture”, by Pia Klancar.
+- [Low findability & Discoverability](https://www.nngroup.com/articles/navigation-ia-tests/), nngroup.com. “Low Findability and Discoverability: Four Testing Methods to Identify the Causes”, by Jen Cardello.

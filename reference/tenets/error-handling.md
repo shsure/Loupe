@@ -24,6 +24,6 @@ Covers how the product prevents errors, and how it helps people recover when one
 
 ## Sources
 
-- [UX Guidelines for Error Handling](http://www.userjourneys.com/blog/ux-guidelines-for-error-handling/), userjourneys.com. Title and author not yet checked.
-- [Error Messages are an Anti Pattern](https://www.uxmatters.com/mt/archives/2015/11/error-messages-are-an-anti-pattern.php), uxmatters.com. Title and author not yet checked.
-- [Failing Gracefully](https://uxmag.com/articles/failing-gracefully), uxmag.com. Title and author not yet checked.
+- [UX Guidelines for Error Handling](https://www.userjourneys.com/blog/ux-guidelines-for-error-handling/), userjourneys.com. “UX Guidelines for Error Handling”, by Michael Heraghty.
+- [Error Messages are an Anti Pattern](https://www.uxmatters.com/mt/archives/2015/11/error-messages-are-an-anti-pattern.php), uxmatters.com. “Error Messages Are an Anti-Pattern”, by Steven Hoober.
+- [Failing Gracefully](https://uxmag.com/articles/failing-gracefully), uxmag.com. “Failing Gracefully”, by Ted O'Meara.
