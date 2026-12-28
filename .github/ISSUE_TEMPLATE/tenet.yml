@@ -1,0 +1,23 @@
+name: Tenet
+description: Suggest a change to a tenet's questions, evidence or credits.
+labels: [tenet]
+body:
+  - type: input
+    id: tenet
+    attributes:
+      label: Which tenet?
+    validations:
+      required: true
+  - type: textarea
+    id: change
+    attributes:
+      label: What should change, and why?
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Source
+      description: A link that supports the change. For a credit, the work's own page.
+    validations:
+      required: true

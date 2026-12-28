@@ -1,0 +1,36 @@
+name: Loupe accessibility check
+description: Scans the pages a project lists and fails on new WCAG 2.2 A and AA failures.
+author: Suresh Veeramachaneni
+branding:
+  icon: search
+  color: blue
+
+inputs:
+  project:
+    description: Folder that holds .loupe.json and the baseline.
+    default: .
+  urls:
+    description: Addresses to scan, one per line. Defaults to "urls" in .loupe.json.
+    default: ''
+
+runs:
+  using: composite
+  steps:
+    - name: Install Loupe
+      shell: bash
+      working-directory: ${{ github.action_path }}
+      run: npm ci --omit=dev --ignore-scripts --no-audit --no-fund
+    - name: Scan
+      shell: bash
+      env:
+        LOUPE_ACTION_PATH: ${{ github.action_path }}
+        LOUPE_PROJECT: ${{ inputs.project }}
+        LOUPE_URLS: ${{ inputs.urls }}
+      run: |
+        options=("--project=$LOUPE_PROJECT" "--summary=$GITHUB_STEP_SUMMARY")
+        while IFS= read -r url; do
+          if [ -n "$url" ]; then
+            options+=("--url=$url")
+          fi
+        done <<< "$LOUPE_URLS"
+        node "$LOUPE_ACTION_PATH/scanner/cli.js" "${options[@]}"
