@@ -42,12 +42,16 @@ async function runGate() {
   const { check, newViolations } = await import('./static-rules.js');
 
   const edit = applyEdit(toolName, toolInput, await readCurrent(path));
-  const before = edit && check(edit.before, extension);
+  const file = relative(projectDir, path).split(sep).join('/');
+  if (!edit) {
+    const systemMessage = `Loupe could not match this edit to the file, so ${file} was not checked.`;
+    return { systemMessage };
+  }
+  const before = check(edit.before, extension);
   const after = before && check(edit.after, extension);
   if (!after) {
     return null;
   }
-  const file = relative(projectDir, path).split(sep).join('/');
   const violations = newViolations(before, after).filter(
     ({ rule }) => !isExcepted(rule, file, exceptions),
   );

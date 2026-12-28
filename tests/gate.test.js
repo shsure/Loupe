@@ -76,6 +76,22 @@ test('new failure in block mode: permissionDecision is deny, reason names rule, 
   assert.match(reason, /alt=/);
 });
 
+test('a file with mixed line endings is checked', async (t) => {
+  const mixed = component('<h1>Old</h1>').replace('\n', '\r\n');
+  const { edit } = await setUp(t, { files: { 'a.jsx': mixed } });
+  const { output } = await edit('a.jsx', '<main>\n    <h1>Old</h1>', `<main>\n    ${badImage}`);
+  assert.match(output.systemMessage, /image-alt/);
+});
+
+test('an edit that cannot be matched to the file says it was not checked, and continues', async (t) => {
+  const settings = { gate: 'block' };
+  const { edit } = await setUp(t, { settings, files: { 'a.jsx': component('<h1>Old</h1>') } });
+  const { code, output } = await edit('a.jsx', 'Missing', badImage);
+  assert.equal(code, 0);
+  assert.match(output.systemMessage, /a\.jsx was not checked/);
+  assert.equal(output.hookSpecificOutput, undefined);
+});
+
 test('off mode, other file types and excepted paths: silent', async (t) => {
   const off = await setUp(t, { settings: { gate: 'off' } });
   assert.deepEqual(await off.write('a.jsx', component(badImage)), silent);

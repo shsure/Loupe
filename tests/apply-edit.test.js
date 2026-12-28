@@ -14,10 +14,11 @@ test('replacement text containing $& and $1 is inserted literally', () => {
   assert.equal(edit('b', '$&', 'b b', true).after, '$& $&');
 });
 
-test('Windows line endings survive', () => {
-  const { before, after } = edit('one\ntwo', 'one\n2', 'zero\r\none\r\ntwo\r\n');
-  assert.equal(before, 'zero\r\none\r\ntwo\r\n');
-  assert.equal(after, 'zero\r\none\r\n2\r\n');
+test('an edit matches whatever line endings the file has', () => {
+  const expected = { before: 'zero\none\ntwo\n', after: 'zero\none\n2\n' };
+  assert.deepEqual(edit('one\ntwo', 'one\n2', 'zero\r\none\r\ntwo\r\n'), expected);
+  assert.deepEqual(edit('one\ntwo', 'one\n2', 'zero\r\none\ntwo\n'), expected);
+  assert.deepEqual(edit('one\r\ntwo', 'one\r\n2', 'zero\none\ntwo\n'), expected);
 });
 
 test('replace_all changes every match', () => {

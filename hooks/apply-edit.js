@@ -1,18 +1,19 @@
-// Works out the file as it will be saved, without touching it.
+// Claude sends plain newlines, whatever the file uses. The checks don't depend on line endings.
+const toPlainNewlines = (text) => text.replace(/\r\n/g, '\n');
+
+// Works out the text before and after the edit, without touching the file.
+// Returns null if the edit can't be matched to the file.
 export function applyEdit(toolName, toolInput, currentText) {
-  const before = currentText ?? '';
+  const before = toPlainNewlines(currentText ?? '');
   if (toolName === 'Write') {
-    return { before, after: toolInput.content };
+    return { before, after: toPlainNewlines(toolInput.content) };
   }
   if (toolName !== 'Edit') {
     return null;
   }
 
-  // Claude sends plain newlines. The file keeps its own line endings when it is saved.
-  const toFileEndings = (text) =>
-    before.includes('\r\n') ? text.replace(/\r?\n/g, '\r\n') : text;
-  const oldText = toFileEndings(toolInput.old_string);
-  const newText = toFileEndings(toolInput.new_string);
+  const oldText = toPlainNewlines(toolInput.old_string);
+  const newText = toPlainNewlines(toolInput.new_string);
   if (oldText === '') {
     return before === '' ? { before, after: newText } : null;
   }
